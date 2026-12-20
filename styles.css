@@ -162,13 +162,37 @@ textarea {
   text-align: left;
 }
 
+.hero__text-stack {
+  display: grid;
+  width: 100%;
+  margin-bottom: 1.6rem;
+}
+
+.hero__text-slide {
+  grid-area: 1 / 1;
+  align-self: start;
+  opacity: 0;
+  transform: translateY(8px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 550ms var(--ease-out), transform 550ms var(--ease-out), visibility 0s linear 550ms;
+}
+
+.hero__text-slide.is-active {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 550ms var(--ease-out), transform 550ms var(--ease-out), visibility 0s;
+}
+
 .hero__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, 4.15vw, 3.6rem);
+  font-size: clamp(1.95rem, 3.65vw, 3.15rem);
   font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
   text-transform: uppercase;
   color: var(--forest);
 }
@@ -183,8 +207,8 @@ textarea {
 }
 
 .hero__lead {
-  margin: 1.25rem 0 1.75rem;
-  max-width: 48ch;
+  margin: 1.15rem 0 0;
+  max-width: 52ch;
   font-size: var(--text-body);
   font-weight: 400;
   line-height: 1.55;
@@ -272,16 +296,16 @@ textarea {
   transition: opacity 650ms var(--ease-out), transform 650ms var(--ease-out);
 }
 
-.hero-carousel__slide--plantacion {
+.hero-carousel__slide--cultura {
+  object-position: center 62%;
+}
+
+.hero-carousel__slide--patrimonio {
   object-position: center 55%;
 }
 
-.hero-carousel__slide--vista {
-  object-position: 62% center;
-}
-
-.hero-carousel__slide--comunidad {
-  object-position: center 45%;
+.hero-carousel__slide--ambiente {
+  object-position: center 50%;
 }
 
 .hero-carousel__slide.is-active {
@@ -844,7 +868,7 @@ textarea {
   }
 
   .hero__title {
-    font-size: clamp(1.9rem, 7.6vw, 2.5rem);
+    font-size: clamp(1.75rem, 6.8vw, 2.25rem);
   }
 
   .hero__cta {

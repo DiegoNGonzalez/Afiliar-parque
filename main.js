@@ -120,14 +120,17 @@
       }
     });
   }
-  // Automatic Hero Carousel
+  // Automatic Hero Carousel (synchronized text + image)
+  const heroRegion = document.getElementById('heroRegion');
   const carousel = document.getElementById('heroCarousel');
   if (carousel) {
+    const pauseTarget = heroRegion || carousel;
     const slides = Array.from(carousel.querySelectorAll('.hero-carousel__slide'));
+    const textSlides = Array.from(document.querySelectorAll('#heroTextStack .hero__text-slide'));
     const dots = Array.from(carousel.querySelectorAll('.hero-carousel__dot'));
     const prevBtn = carousel.querySelector('[data-dir="prev"]');
     const nextBtn = carousel.querySelector('[data-dir="next"]');
-    const INTERVAL_MS = 4500;
+    const INTERVAL_MS = 6500;
     let current = 0;
     let timer = null;
     let isPaused = false;
@@ -140,6 +143,11 @@
         const active = i === current;
         slide.classList.toggle('is-active', active);
         slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      textSlides.forEach((panel, i) => {
+        const active = i === current;
+        panel.classList.toggle('is-active', active);
+        panel.setAttribute('aria-hidden', active ? 'false' : 'true');
       });
       dots.forEach((dot, i) => {
         const active = i === current;
@@ -176,23 +184,23 @@
       });
     });
 
-    carousel.addEventListener('mouseenter', () => {
+    pauseTarget.addEventListener('mouseenter', () => {
       isPaused = true;
       stopAuto();
     });
 
-    carousel.addEventListener('mouseleave', () => {
+    pauseTarget.addEventListener('mouseleave', () => {
       isPaused = false;
       startAuto();
     });
 
-    carousel.addEventListener('focusin', () => {
+    pauseTarget.addEventListener('focusin', () => {
       isPaused = true;
       stopAuto();
     });
 
-    carousel.addEventListener('focusout', (e) => {
-      if (!carousel.contains(e.relatedTarget)) {
+    pauseTarget.addEventListener('focusout', (e) => {
+      if (!pauseTarget.contains(e.relatedTarget)) {
         isPaused = false;
         startAuto();
       }
