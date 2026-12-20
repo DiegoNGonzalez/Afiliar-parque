@@ -2,7 +2,7 @@
   const header = document.querySelector('.site-header');
   const form = document.getElementById('joinForm');
   const notice = document.getElementById('notice');
-  const amountInput = document.getElementById('aporte');
+  const submitBtn = document.getElementById('submitBtn');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const updateHeaderState = () => {
@@ -38,35 +38,85 @@
     notice.textContent = message;
   };
 
-  if (amountInput && notice) {
-    amountInput.addEventListener('input', () => {
-      if (notice.classList.contains('notice--error')) {
-        notice.hidden = true;
-      }
-    });
-  }
-
   if (form) {
-    form.addEventListener('submit', (e) => {
+    const fieldIds = ['nombre', 'email', 'telefono', 'conociste'];
+    const fields = fieldIds.map((id) => document.getElementById(id)).filter(Boolean);
+    const defaultBtnLabel = submitBtn ? submitBtn.textContent : 'CONTINUAR CON MI ADHESIÓN';
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    fields.forEach((field) => {
+      field.addEventListener('input', () => {
+        field.classList.remove('is-invalid');
+        if (notice && notice.classList.contains('notice--error')) {
+          notice.hidden = true;
+        }
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const data = new FormData(form);
-      const amount = data.get('aporte');
-      if (!amount || Number(amount) <= 0) {
-        showNotice('Elegí o ingresá un aporte mensual válido.', 'error');
-        if (amountInput) amountInput.focus();
+      fields.forEach((field) => field.classList.remove('is-invalid'));
+
+      const emptyFields = fields.filter((field) => !field.value.trim());
+      if (emptyFields.length > 0) {
+        emptyFields.forEach((field) => field.classList.add('is-invalid'));
+        showNotice('Completá todos los campos obligatorios.', 'error');
+        emptyFields[0].focus();
         return;
       }
-      showNotice(
-        '¡Gracias, ' +
-          data.get('nombre') +
-          '! La página está preparada para recibir solicitudes. Para activar la adhesión real y el débito automático falta conectar el formulario con la cuenta de la asociación y el checkout del medio de pago. Todavía no se registró tu solicitud ni se realizó ningún cobro.',
-        'success'
-      );
-      if (notice) {
-        notice.scrollIntoView({
-          behavior: prefersReducedMotion ? 'auto' : 'smooth',
-          block: 'nearest',
+
+      const emailField = document.getElementById('email');
+      if (emailField && !emailPattern.test(emailField.value.trim())) {
+        emailField.classList.add('is-invalid');
+        showNotice('Ingresá una dirección de correo válida.', 'error');
+        emailField.focus();
+        return;
+      }
+
+      const nombreField = document.getElementById('nombre');
+      const telefonoField = document.getElementById('telefono');
+      const conocisteField = document.getElementById('conociste');
+      const nombreVal = nombreField ? nombreField.value.trim() : '';
+
+      const params = new URLSearchParams();
+      params.append('fvv', '1');
+      params.append('pageHistory', '0');
+      if (nombreField) params.append(nombreField.name, nombreVal);
+      if (emailField) params.append(emailField.name, emailField.value.trim());
+      if (telefonoField) params.append(telefonoField.name, telefonoField.value.trim());
+      if (conocisteField) params.append(conocisteField.name, conocisteField.value.trim());
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'ENVIANDO...';
+      }
+
+      try {
+        await fetch(form.action, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: params.toString(),
         });
+        const firstName = nombreVal.split(/\s+/)[0] || nombreVal;
+        showNotice(
+          `¡Gracias, ${firstName}! Recibimos tus datos. Nos pondremos en contacto para contarte cómo asociarte a la Asociación Vecinal del Parque.`,
+          'success'
+        );
+        form.reset();
+        if (notice) {
+          notice.scrollIntoView({
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            block: 'nearest',
+          });
+        }
+      } catch (_err) {
+        showNotice('No pudimos enviar el formulario. Revisá tu conexión e intentá nuevamente.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = defaultBtnLabel;
+        }
       }
     });
   }
